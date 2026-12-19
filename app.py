@@ -8,7 +8,10 @@ MODEL = "openai/gpt-oss-20b"
 def ask(prompt):
     r = client.chat.completions.create(
         model=MODEL,
-        messages=[{"role": "user", "content": prompt}],
+        messages=[
+            {"role": "system", "content": "Always reply in clear, simple English."},
+            {"role": "user", "content": prompt},
+        ],
     )
     return r.choices[0].message.content
 
@@ -84,20 +87,20 @@ If the person is a fresher, include questions about projects and learning.""")
 
 st.set_page_config(page_title="CareerPilot AI", page_icon="🧭")
 st.title("🧭 CareerPilot AI")
-st.write("Apni details likho, aur apna career roadmap pao. Har age aur har field ke liye.")
+st.write("Tell us about yourself and get a personalized career roadmap. For every age and every field.")
 
 about = st.text_area(
-    "Apne baare mein likho",
-    placeholder="Age, taleem, skills, interests...",
+    "About you",
+    placeholder="Your age, education, skills, interests...",
     height=140,
 )
-goal = st.text_input("Career goal", placeholder="Jaise Doctor, Designer, Digital Marketer")
+goal = st.text_input("Career goal", placeholder="e.g. Doctor, Designer, Digital Marketer")
 
 if st.button("Generate", type="primary"):
     if not about.strip() or not goal.strip():
-        st.warning("Pehle apni details aur goal dono likho.")
+        st.warning("Please fill in both your details and your goal.")
     else:
-        with st.spinner("CareerPilot kaam kar raha hai..."):
+        with st.spinner("CareerPilot is working on your plan..."):
             profile = analyze_profile(about)
             gap = find_gap(profile, goal)
             roadmap = make_roadmap(profile, gap, goal)
